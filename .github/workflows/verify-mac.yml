@@ -1,0 +1,54 @@
+name: Verify notarized Mac download
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Mac release tag
+        required: true
+        default: v1.0.0-mac-rc.1
+      sha256:
+        description: Expected SHA-256 of the notarized ZIP
+        required: true
+permissions: {}
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 5
+    permissions:
+      contents: write # The releases API restricts draft downloads to collaborators.
+    steps:
+      - name: Fetch the exact draft from this repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9a-z.-]+$ ]]
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern Taplark-macOS-notarized.zip
+      - name: Verify both signatures, ticket, Gatekeeper and startup
+        env:
+          EXPECTED: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED" =~ ^[a-f0-9]{64}$ ]]
+          echo "$EXPECTED  Taplark-macOS-notarized.zip" | shasum -a 256 -c -
+          ditto -xk Taplark-macOS-notarized.zip unpacked
+          app=unpacked/Taplark.app
+          bundle=$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")
+          [[ "$bundle" = io.github.friendlicode.taplark ]]
+          archs=$(lipo -archs "$app/Contents/MacOS/Taplark")
+          [[ " $archs " = *" arm64 "* && " $archs " = *" x86_64 "* ]]
+          codesign --verify --deep --strict --all-architectures --verbose=2 "$app"
+          xcrun stapler validate "$app"
+          spctl -a -vv -t exec "$app"
+          syspolicy_check distribution "$app"
+          "$app/Contents/MacOS/Taplark" >startup.log 2>&1 &
+          pid=$!
+          sleep 8
+          if ! kill -0 "$pid"; then tail -20 startup.log; exit 1; fi
+          ! grep -q 'Web view did not recover' startup.log
+          kill "$pid"
+          echo "PASS $(uname -m) startup with no click permission requested by the test"
