@@ -49,7 +49,7 @@ try {
   $rect.Y+=32
   $rect.Width-=16
   $rect.Height-=40
-  if ($rect.Width -gt 300 -and $rect.Width -le 900 -and $rect.Height -gt 400 -and $rect.Height -le 1440) {
+  if ($env:ARCH -eq "x64" -and $rect.Width -gt 300 -and $rect.Width -le 900 -and $rect.Height -gt 400 -and $rect.Height -le 1440) {
     $img=New-Object Drawing.Bitmap([int]$rect.Width,[int]$rect.Height)
     $g=[Drawing.Graphics]::FromImage($img)
     $g.CopyFromScreen([Drawing.Point]::new($rect.X,$rect.Y),[Drawing.Point]::Empty,$img.Size)
@@ -109,6 +109,7 @@ try {
   $form.BringToFront();$form.Activate()
   [Windows.Forms.Application]::DoEvents()
   [Windows.Forms.Cursor]::Position=$button.PointToScreen([Drawing.Point]::new(80,80))
+  if (!$button.IsTarget()) {throw 'Runner desktop obscures test button. No clicks authorized.'}
   Invoke-Button 'Start*'
   $form.BringToFront();$form.Activate()
   [Windows.Forms.Application]::DoEvents()
@@ -123,6 +124,7 @@ try {
   if($button.Hits -ne 3){Write-Host "Received $button.Hits at $([Windows.Forms.Cursor]::Position)";Invoke-Button "Read result";throw "Expected exactly 3 button clicks. Got $button.Hits"}
   Write-Host 'PASS three real Windows button clicks and bounded stop'
   Invoke-Button 'Back to setup'
+  if (!$button.IsTarget()) {throw 'Runner desktop obscures test button. No clicks authorized.'}
   Invoke-Button 'Start*'
   $form.BringToFront();$form.Activate()
   [Windows.Forms.Application]::DoEvents()
@@ -137,6 +139,6 @@ try {
   if ($button.Hits -ne 4 -or $process.MainWindowTitle -ne 'Taplark') {throw "Global stop failed at $button.Hits clicks"}
   Write-Host 'PASS global stop with another window focused' 
 } finally {
-  $form.Close()
   if (!$process.HasExited) { $process.CloseMainWindow() | Out-Null; $process.WaitForExit(3000) | Out-Null }
+  $form.Close()
 }
