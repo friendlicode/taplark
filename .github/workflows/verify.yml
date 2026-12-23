@@ -1,0 +1,35 @@
+name: Verify desktop build
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Candidate tag
+        required: true
+        default: v1.0.0-rc.1
+      sha256:
+        description: SHA-256 of x64 zip
+        required: true
+permissions: {}
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 6
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Retrieve and verify draft package
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          EXPECTED: ${{ inputs.sha256 }}
+        run: |
+          gh release download $env:TAG -p Taplark-Windows-x64.zip
+          if ((Get-FileHash Taplark-Windows-x64.zip).Hash -ne $env:EXPECTED) { throw 'Digest mismatch' }
+          Expand-Archive Taplark-Windows-x64.zip .
+      - name: Run Windows desktop tests
+        shell: powershell
+        run: ./checks/verify.ps1
