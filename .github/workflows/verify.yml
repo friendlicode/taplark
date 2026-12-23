@@ -9,10 +9,21 @@ on:
       sha256:
         description: SHA-256 of x64 zip
         required: true
+      armsha:
+        description: SHA-256 of ARM64 zip
+        required: true
 permissions: {}
 jobs:
   verify:
-    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            arch: x64
+          - os: windows-11-arm
+            arch: arm64
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 6
     permissions:
       contents: write
@@ -25,18 +36,33 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
-          EXPECTED: ${{ inputs.sha256 }}
+          EXPECTED: ${{ matrix.arch == 'arm64' && inputs.armsha || inputs.sha256 }}
+          ARCH: ${{ matrix.arch }}
         run: |
-          gh release download $env:TAG -p Taplark-Windows-x64.zip
-          if ((Get-FileHash Taplark-Windows-x64.zip).Hash -ne $env:EXPECTED) { throw 'Digest mismatch' }
-          Expand-Archive Taplark-Windows-x64.zip .
+          $file="Taplark-Windows-$env:ARCH.zip"
+          gh release download $env:TAG -p $file
+          if ((Get-FileHash $file).Hash -ne $env:EXPECTED) { throw 'Digest mismatch' }
+          Expand-Archive $file .
       - name: Run Windows desktop tests
         shell: powershell
+        env:
+          ARCH: ${{ matrix.arch }}
         run: ./checks/verify.ps1
       - name: Save app screenshot
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Windows-UI
+          name: Windows-UI-${{ matrix.arch }}
           path: Taplark-Windows.png
+          retention-days: 1
+      - name: Validate example Store packaging with temporary identity
+        if: always() && matrix.arch == 'x64'
+        shell: powershell
+        run: ./checks/package.ps1 -Arch x64 -Identity Taplark.Test -Publisher "CN=Taplark.Test" -PublisherDisplayName Taplark -BuildDir . -IconDir checks/assets
+      - name: Save test package
+        if: success() && matrix.arch == 'x64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: MSIX-TestOnly
+          path: Taplark-x64.msix
           retention-days: 1

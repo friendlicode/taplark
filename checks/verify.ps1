@@ -3,7 +3,7 @@ if ($env:GITHUB_ACTIONS -ne 'true') {throw 'Run only on a clean hosted Windows r
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Windows.Forms,System.Drawing
 $dir = "$env:LOCALAPPDATA\Taplark"
 if (Test-Path $dir) {throw 'Expected a fresh VM'}
-$exe = (Resolve-Path .\Taplark-Windows-x64\Taplark.exe).Path
+$exe = (Resolve-Path .\Taplark-Windows-$env:ARCH\Taplark.exe).Path
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--force-renderer-accessibility"
 function Wait-For($condition, $label) {
   for ($n=0;$n -lt 150;$n++){
@@ -45,6 +45,10 @@ try {
   $process.Refresh()
   $element=[Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
   $rect=$element.Current.BoundingRectangle
+  $rect.X+=8
+  $rect.Y+=32
+  $rect.Width-=16
+  $rect.Height-=40
   if ($rect.Width -gt 300 -and $rect.Width -le 900 -and $rect.Height -gt 400 -and $rect.Height -le 1440) {
     $img=New-Object Drawing.Bitmap([int]$rect.Width,[int]$rect.Height)
     $g=[Drawing.Graphics]::FromImage($img)
@@ -57,7 +61,7 @@ try {
   Wait-For {$process.Refresh();$process.MainWindowTitle -like '*Practice*'} 'Practice'
   Wait-For {$process.Refresh();$process.MainWindowTitle -eq 'Taplark'} 'Three actions complete'
   Invoke-Button 'Back to setup'
-  Invoke-Button 'Keep Awake' 
+  Invoke-Button 'Keep Awake'
   Invoke-Button 'Start Keep Awake*'
   Wait-For {$process.Refresh();$process.MainWindowTitle -like '*Keep Awake*'} 'Keep Awake'
   Invoke-Button 'Stop'
@@ -78,7 +82,7 @@ $form=New-Object Windows.Forms.Form
 $form.Text="Taplark CI target"
 $form.TopMost=$true
 $form.StartPosition='Manual'
-$form.Location=New-Object Drawing.Point(10,20)
+$form.Location=[Drawing.Point]::new(10,120)
 $form.Size=New-Object Drawing.Size(190,190)
 $button=New-Object Windows.Forms.Button
 $button.Text="Test"
@@ -87,7 +91,7 @@ $button.add_Click({$script:hits++})
 $form.Controls.Add($button)
 $process=Start-Process $exe -PassThru
 try {
-  Start-Sleep -Seconds 8
+  Start-Sleep -Seconds 10
   $form.Show()
   $form.Activate()
   [Windows.Forms.Application]::DoEvents()
@@ -96,14 +100,17 @@ try {
   $form.Activate()
   [Windows.Forms.Application]::DoEvents()
   [Windows.Forms.Cursor]::Position=$button.PointToScreen([Drawing.Point]::new(80,80))
+  $pos=$button.PointToScreen([Drawing.Point]::new(80,80))
+  Write-Host "Target $pos, cursor $([Windows.Forms.Cursor]::Position)"
   $until=[DateTime]::Now.AddSeconds(6)
   while([DateTime]::Now -lt $until){[Windows.Forms.Application]::DoEvents();Start-Sleep -Milliseconds 15}
-  if($script:hits -ne 3){Invoke-Button "Read result";throw "Expected exactly 3 button clicks. Got $script:hits"}
+  if($script:hits -ne 3){Write-Host "Received $script:hits at $([Windows.Forms.Cursor]::Position)";Invoke-Button "Read result";throw "Expected exactly 3 button clicks. Got $script:hits"}
   Write-Host 'PASS three real Windows button clicks and bounded stop'
   Invoke-Button 'Back to setup'
   Invoke-Button 'Start*'
   $form.Activate()
   [Windows.Forms.Application]::DoEvents()
+  [Windows.Forms.Cursor]::Position=$pos
   $until=[DateTime]::Now.AddSeconds(4)
   while([DateTime]::Now -lt $until -and $script:hits -lt 4){[Windows.Forms.Application]::DoEvents();Start-Sleep -Milliseconds 5}
   if ($script:hits -ne 4) {throw 'Could not start second session'}
