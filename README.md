@@ -6,4 +6,4 @@ A free desktop auto clicker and Keep Awake utility. No account, advertising or s
 
 The default Windows emergency stop is **Ctrl + Shift + Alt + X**. Always test with a short action limit. Leave device protections enabled.
 
-This repository holds product documentation, release verification and downloads. Mac distribution is pending notarization. An ARM64 download is pending desktop validation.
+This repository holds product documentation, release verification and downloads. The Mac build is signed and notarized. Its App Store submission is waiting for review. Windows ARM64 is pending desktop validation.
