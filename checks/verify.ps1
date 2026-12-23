@@ -3,14 +3,14 @@ if ($env:GITHUB_ACTIONS -ne 'true') {throw 'Run only on a clean hosted Windows r
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Windows.Forms,System.Drawing
 $dir = "$env:LOCALAPPDATA\Taplark"
 if (Test-Path $dir) {throw 'Expected a fresh VM'}
-$exe = (Resolve-Path .\Taplark-Windows-$env:ARCH\Taplark.exe).Path
+$exe = (Resolve-Path .\AFK-Clicker-Windows-$env:ARCH\AFKClicker.exe).Path
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--force-renderer-accessibility"
 function Wait-For($condition, $label) {
   for ($n=0;$n -lt 150;$n++){
     if (& $condition) { Write-Host "PASS $label"; return }
     Start-Sleep -Milliseconds 250
   }
-  Get-Process Taplark -ErrorAction SilentlyContinue | Format-List Id,MainWindowTitle,Responding
+  Get-Process AFKClicker -ErrorAction SilentlyContinue | Format-List Id,MainWindowTitle,Responding
   Get-ChildItem $dir | Select-Object Name
   Get-Process msedgewebview2 -ErrorAction SilentlyContinue | Select-Object Id,Responding
   Invoke-Button 'Missing diagnostic control'
@@ -53,19 +53,19 @@ try {
     $img=New-Object Drawing.Bitmap([int]$rect.Width,[int]$rect.Height)
     $g=[Drawing.Graphics]::FromImage($img)
     $g.CopyFromScreen([Drawing.Point]::new($rect.X,$rect.Y),[Drawing.Point]::Empty,$img.Size)
-    $img.Save("$pwd/Taplark-Windows.png",[Drawing.Imaging.ImageFormat]::Png)
+    $img.Save("$pwd/AFK-Clicker-Windows.png",[Drawing.Imaging.ImageFormat]::Png)
     $g.Dispose()
     $img.Dispose()
   }
   Invoke-Button '*three*'
   Wait-For {$process.Refresh();$process.MainWindowTitle -like '*Practice*'} 'Practice'
-  Wait-For {$process.Refresh();$process.MainWindowTitle -eq 'Taplark'} 'Three actions complete'
+  Wait-For {$process.Refresh();$process.MainWindowTitle -eq 'AFK Clicker'} 'Three actions complete'
   Invoke-Button 'Back to setup'
   Invoke-Button 'Keep Awake'
   Invoke-Button 'Start Keep Awake*'
   Wait-For {$process.Refresh();$process.MainWindowTitle -like '*Keep Awake*'} 'Keep Awake'
   Invoke-Button 'Stop'
-  Wait-For {$process.Refresh();$process.MainWindowTitle -eq 'Taplark'} 'Power session stopped'
+  Wait-For {$process.Refresh();$process.MainWindowTitle -eq 'AFK Clicker'} 'Power session stopped'
 } finally {
   if (!$process.HasExited) { $process.CloseMainWindow() | Out-Null; $process.WaitForExit(3000) | Out-Null }
 }
@@ -92,7 +92,7 @@ public class TestButton : Button {
 }
 "@
 $form=New-Object Windows.Forms.Form
-$form.Text="Taplark CI target"
+$form.Text="AFK Clicker CI target"
 $form.TopMost=$true
 $form.StartPosition='Manual'
 $form.Location=[Drawing.Point]::new(10,120)
@@ -136,7 +136,7 @@ try {
   $until=[DateTime]::Now.AddSeconds(1)
   while([DateTime]::Now -lt $until){[Windows.Forms.Application]::DoEvents();Start-Sleep -Milliseconds 10}
   $process.Refresh()
-  if ($button.Hits -ne 4 -or $process.MainWindowTitle -ne 'Taplark') {throw "Global stop failed at $button.Hits clicks"}
+  if ($button.Hits -ne 4 -or $process.MainWindowTitle -ne 'AFK Clicker') {throw "Global stop failed at $button.Hits clicks"}
   Write-Host 'PASS global stop with another window focused' 
 } finally {
   if (!$process.HasExited) { $process.CloseMainWindow() | Out-Null; $process.WaitForExit(3000) | Out-Null }

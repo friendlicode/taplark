@@ -5,7 +5,7 @@ on:
       tag:
         description: Candidate tag
         required: true
-        default: v1.0.0-rc.1
+        default: v1.0.0-rc.2
       sha256:
         description: SHA-256 of x64 zip
         required: true
@@ -39,7 +39,7 @@ jobs:
           EXPECTED: ${{ matrix.arch == 'arm64' && inputs.armsha || inputs.sha256 }}
           ARCH: ${{ matrix.arch }}
         run: |
-          $file="Taplark-Windows-$env:ARCH.zip"
+          $file="AFK-Clicker-Windows-$env:ARCH.zip"
           gh release download $env:TAG -p $file
           if ((Get-FileHash $file).Hash -ne $env:EXPECTED) { throw 'Digest mismatch' }
           Expand-Archive $file .
@@ -53,16 +53,16 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Windows-UI-${{ matrix.arch }}
-          path: Taplark-Windows.png
+          path: AFK-Clicker-Windows.png
           retention-days: 1
       - name: Validate example Store packaging with temporary identity
         if: always() && matrix.arch == 'x64'
         shell: powershell
-        run: ./checks/package.ps1 -Arch x64 -Identity Taplark.Test -Publisher "CN=Taplark.Test" -PublisherDisplayName Taplark -BuildDir . -IconDir checks/assets
+        run: ./checks/package.ps1 -Arch x64 -Identity AFKClicker.Test -Publisher "CN=AFKClicker.Test" -PublisherDisplayName "AFK Clicker" -BuildDir . -IconDir checks/assets
       - name: Save test package
         if: success() && matrix.arch == 'x64'
         uses: actions/upload-artifact@v4
         with:
           name: MSIX-TestOnly
-          path: Taplark-x64.msix
+          path: AFK-Clicker-x64.msix
           retention-days: 1
