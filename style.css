@@ -6,3 +6,9 @@
 @media(max-width:960px){.tabs button{padding:6px 7px;font-size:12px}}@media(max-width:410px){.tabs button{padding:5px;font-size:11px}}
 
 .privacy{overflow-wrap:anywhere}.privacy p+p{margin-top:14px}.privacy h1{font-size:clamp(40px,7vw,68px)}
+
+#availability{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin:30px 0 14px}
+#availability .cta{margin:0}
+#availability a:not(.cta){font-size:15px;font-weight:550;text-underline-offset:4px}
+#downloads{scroll-margin-top:16px}
+@media(max-width:440px){#availability{align-items:flex-start;flex-direction:column}}
