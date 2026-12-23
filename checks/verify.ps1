@@ -25,8 +25,10 @@ function Invoke-Button($name) {
     $nameNow=$item.Current.Name
     if ($nameNow) { $names += $nameNow }
     if(($nameNow -like $name -or ($name -eq '*three*' -and $nameNow -eq 'Practice run')) -and $item.Current.ControlType -eq [Windows.Automation.ControlType]::Button){
-      $pattern=$item.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)
-      $pattern.Invoke()
+      Write-Host "Found $nameNow"
+      if ($item.Current.IsEnabled -and $item.GetCurrentPropertyValue([Windows.Automation.AutomationElement]::IsTogglePatternAvailableProperty)) {
+        $item.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle()
+      } else { $item.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
       Start-Sleep -Milliseconds 450
       return
     }
@@ -44,7 +46,7 @@ try {
   Wait-For {$process.Refresh();$process.MainWindowTitle -like '*Practice*'} 'Practice'
   Wait-For {$process.Refresh();$process.MainWindowTitle -eq 'Taplark'} 'Three actions complete'
   Invoke-Button 'Back to setup'
-  Invoke-Button 'Keep Awake'
+  Invoke-Button 'Keep Awake' 
   Invoke-Button 'Start Keep Awake*'
   Wait-For {$process.Refresh();$process.MainWindowTitle -like '*Keep Awake*'} 'Keep Awake'
   Invoke-Button 'Stop'
@@ -53,3 +55,38 @@ try {
   if (!$process.HasExited) { $process.CloseMainWindow() | Out-Null; $process.WaitForExit(3000) | Out-Null }
 }
 if(!$process.HasExited -or $process.ExitCode -ne 0){throw 'Process did not exit cleanly'}
+# Real input test confined to an ephemeral runner and a dedicated, empty target.
+$settings.config.mode='click'
+$settings.config.end.type='actions'
+$settings.config.end.count=3
+$settings.config.interval=250
+$settings.config.seconds=3
+[IO.File]::WriteAllText("$dir\settings.json",($settings|ConvertTo-Json -Depth 10),[Text.UTF8Encoding]::new($false))
+$script:hits=0
+$form=New-Object Windows.Forms.Form
+$form.Text="Taplark CI target"
+$form.TopMost=$true
+$form.StartPosition='Manual'
+$form.Location=New-Object Drawing.Point(10,20)
+$form.Size=New-Object Drawing.Size(190,190)
+$button=New-Object Windows.Forms.Button
+$button.Text="Test"
+$button.Dock='Fill'
+$button.add_Click({$script:hits++})
+$form.Controls.Add($button)
+$process=Start-Process $exe -PassThru
+try {
+  Start-Sleep -Seconds 6
+  Invoke-Button 'Start*'
+  $form.Show()
+  $form.Activate()
+  [Windows.Forms.Application]::DoEvents()
+  [Windows.Forms.Cursor]::Position=$button.PointToScreen([Drawing.Point]::new(80,80))
+  $until=[DateTime]::Now.AddSeconds(6)
+  while([DateTime]::Now -lt $until){[Windows.Forms.Application]::DoEvents();Start-Sleep -Milliseconds 15}
+  if($script:hits -ne 3){throw "Expected exactly 3 button clicks. Got $script:hits"}
+  Write-Host 'PASS three real Windows button clicks and bounded stop'
+} finally {
+  $form.Close()
+  if (!$process.HasExited) { $process.CloseMainWindow() | Out-Null; $process.WaitForExit(3000) | Out-Null }
+}
