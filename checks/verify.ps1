@@ -77,48 +77,64 @@ $settings.config.end.count=3
 $settings.config.interval=250
 $settings.config.seconds=3
 [IO.File]::WriteAllText("$dir\settings.json",($settings|ConvertTo-Json -Depth 10),[Text.UTF8Encoding]::new($false))
-$script:hits=0
+Add-Type -ReferencedAssemblies @("System.Windows.Forms","System.Drawing") -TypeDefinition @"
+using System;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Runtime.InteropServices;
+public class TestButton : Button {
+  public int Hits=0;
+  public int Downs=0;
+  [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Point pt);
+  public bool IsTarget() { return WindowFromPoint(System.Windows.Forms.Cursor.Position)==Handle; }
+  protected override void OnClick(EventArgs args){Hits++;base.OnClick(args);}
+  protected override void OnMouseDown(MouseEventArgs args){Downs++;base.OnMouseDown(args);}
+}
+"@
 $form=New-Object Windows.Forms.Form
 $form.Text="Taplark CI target"
 $form.TopMost=$true
 $form.StartPosition='Manual'
 $form.Location=[Drawing.Point]::new(10,120)
-$form.Size=New-Object Drawing.Size(190,190)
-$button=New-Object Windows.Forms.Button
+$form.Size=New-Object Drawing.Size(220,220)
+$button=New-Object TestButton
 $button.Text="Test"
 $button.Dock='Fill'
-$button.add_Click({$script:hits++})
+
 $form.Controls.Add($button)
 $process=Start-Process $exe -PassThru
 try {
   Start-Sleep -Seconds 10
   $form.Show()
-  $form.Activate()
+  $form.BringToFront();$form.Activate()
   [Windows.Forms.Application]::DoEvents()
   [Windows.Forms.Cursor]::Position=$button.PointToScreen([Drawing.Point]::new(80,80))
   Invoke-Button 'Start*'
-  $form.Activate()
+  $form.BringToFront();$form.Activate()
   [Windows.Forms.Application]::DoEvents()
   [Windows.Forms.Cursor]::Position=$button.PointToScreen([Drawing.Point]::new(80,80))
   $pos=$button.PointToScreen([Drawing.Point]::new(80,80))
-  Write-Host "Target $pos, cursor $([Windows.Forms.Cursor]::Position)"
+  [Windows.Forms.Application]::DoEvents()
+  Write-Host "Target $pos, cursor $([Windows.Forms.Cursor]::Position) on button $($button.IsTarget())"
+  if (!$button.IsTarget()) { throw "Target button is obscured" }
   $until=[DateTime]::Now.AddSeconds(6)
   while([DateTime]::Now -lt $until){[Windows.Forms.Application]::DoEvents();Start-Sleep -Milliseconds 15}
-  if($script:hits -ne 3){Write-Host "Received $script:hits at $([Windows.Forms.Cursor]::Position)";Invoke-Button "Read result";throw "Expected exactly 3 button clicks. Got $script:hits"}
+  Write-Host "Button clicks $($button.Hits), downs $($button.Downs), still on button $($button.IsTarget())"
+  if($button.Hits -ne 3){Write-Host "Received $button.Hits at $([Windows.Forms.Cursor]::Position)";Invoke-Button "Read result";throw "Expected exactly 3 button clicks. Got $button.Hits"}
   Write-Host 'PASS three real Windows button clicks and bounded stop'
   Invoke-Button 'Back to setup'
   Invoke-Button 'Start*'
-  $form.Activate()
+  $form.BringToFront();$form.Activate()
   [Windows.Forms.Application]::DoEvents()
   [Windows.Forms.Cursor]::Position=$pos
   $until=[DateTime]::Now.AddSeconds(4)
-  while([DateTime]::Now -lt $until -and $script:hits -lt 4){[Windows.Forms.Application]::DoEvents();Start-Sleep -Milliseconds 5}
-  if ($script:hits -ne 4) {throw 'Could not start second session'}
+  while([DateTime]::Now -lt $until -and $button.Hits -lt 4){[Windows.Forms.Application]::DoEvents();Start-Sleep -Milliseconds 5}
+  if ($button.Hits -ne 4) {throw 'Could not start second session'}
   [Windows.Forms.SendKeys]::SendWait('^+%x')
   $until=[DateTime]::Now.AddSeconds(1)
   while([DateTime]::Now -lt $until){[Windows.Forms.Application]::DoEvents();Start-Sleep -Milliseconds 10}
   $process.Refresh()
-  if ($script:hits -ne 4 -or $process.MainWindowTitle -ne 'Taplark') {throw "Global stop failed at $script:hits clicks"}
+  if ($button.Hits -ne 4 -or $process.MainWindowTitle -ne 'Taplark') {throw "Global stop failed at $button.Hits clicks"}
   Write-Host 'PASS global stop with another window focused' 
 } finally {
   $form.Close()
