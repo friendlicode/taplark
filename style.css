@@ -2,3 +2,5 @@
 @media(max-width:850px){.hero{grid-template-columns:1fr 46%;gap:2%}h1{font-size:6.3vw}.tabs button{padding:5px 7px;font-size:12px}.visual{padding-top:25px}.test{align-items:flex-start;flex-direction:column}.three{gap:3%}}
 @media(max-width:710px){nav{height:72px}.brand{font-size:21px}nav div,footer{gap:15px;font-size:13px}nav div a:first-child{display:none}.hero,.three,.two,.split{grid-template-columns:1fr;gap:27px}.hero{padding:48px 0 45px;gap:44px}h1{font-size:clamp(46px,11vw,72px)}.block{padding:47px 0}.split img{order:2;width:70%}.visual{padding:30px 0 20px}.product{width:80%}.test{padding:25px}.test>div+div{gap:6px}.copy p{font-size:18px}.tabs button{font-size:13px}.two h3{margin-top:0}footer{flex-wrap:wrap}footer span{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.tabs{flex-wrap:wrap}.tabs button{padding:6px 10px}#shot{aspect-ratio:456/680;object-fit:contain}.two p{margin-bottom:12px}
+@media(max-width:960px){.tabs button{padding:6px 7px;font-size:12px}}@media(max-width:410px){.tabs button{padding:5px;font-size:11px}}

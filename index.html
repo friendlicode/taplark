@@ -17,10 +17,10 @@
 <div class="copy"><div class="eyebrow"><i></i> Free desktop utility</div>
 <h1>Give your<br>mouse a <em>break.</em></h1>
 <p>Set a rhythm for repetitive clicks or keep your display awake through a presentation. Taplark handles both from one small window.</p>
-<div id="availability"><a class="cta" href="#downloads">See available builds <span>↓</span></a></div>
-<small>Mac &amp; Windows &nbsp; · &nbsp; No ads, accounts or trials</small></div>
-<div class="visual"><div class="rings"></div><div class="product"><img id="shot" src="ready.png" width="912" height="1360" alt="Taplark Auto Click settings on macOS, with a one-second interval and a three-second countdown."></div>
-<div class="tabs" role="group" aria-label="Mac screenshots"><button aria-pressed="true" data-shot="ready">Auto Click</button><button aria-pressed="false" data-shot="sequence">Sequence</button><button aria-pressed="false" data-shot="awake">Keep Awake</button></div></div>
+<div id="availability"><a class="cta" href="#downloads">Get the Windows preview <span>↓</span></a></div>
+<small>Windows x64 · Unsigned preview &nbsp; / &nbsp; Mac coming later</small></div>
+<div class="visual"><div class="rings"></div><div class="product"><img id="shot" src="windows.png" width="456" height="672" alt="Taplark Auto Click settings on Windows, with a one-second interval and a three-second countdown."></div>
+<div class="tabs" role="group" aria-label="Product screenshots"><button aria-pressed="true" data-shot="windows">Windows</button><button aria-pressed="false" data-shot="ready">Mac</button><button aria-pressed="false" data-shot="sequence">Sequence</button><button aria-pressed="false" data-shot="awake">Keep Awake</button></div></div>
 </section>
 <section id="how" class="wrap block"><div class="eyebrow">Auto Click</div><h2>One action at a time.</h2>
 <div class="three"><article><b>01</b><h3>Choose a rhythm</h3><p>Use a fixed interval, choose a random range or build a sequence. A double click every five seconds counts as one action every five seconds.</p></article><article><b>02</b><h3>Pick a target</h3><p>Follow the cursor or select a screen position. For multiple points, add a sequence step for each location and set its button and delay.</p></article><article><b>03</b><h3>Set a stop</h3><p>Limit actions, cycles or time. Stop from another app with <strong>Control + Shift + Option + X</strong> on Mac or <strong>Ctrl + Shift + Alt + X</strong> on Windows.</p></article></div>
@@ -30,7 +30,9 @@
 <div><div class="eyebrow">Keep Awake</div><h2>Leave the slides up.</h2><p>Choose computer or display, then set a timer. Keep Awake uses the operating system’s power controls. It sends no clicks or keystrokes and respects lock and sleep.</p><p>Open it from the Mac menu bar or the Windows system tray. You can use it without enabling Auto Click.</p></div></section>
 <section class="wrap block" id="downloads"><div class="eyebrow">Download</div><h2>Get Taplark.</h2>
 <div class="two">
-<article><h3>Windows</h3><p>Windows 11 or Windows 10 22H2 with Microsoft Edge WebView2 Runtime.</p><div id="windows-release"><p>The portable build is in release testing. A public download will appear here after verification.</p></div></article>
+<article><h3>Windows</h3><p>Windows 11 or Windows 10 22H2 with Microsoft Edge WebView2 Runtime.</p><div id="windows-release"><p><strong>Unsigned preview for x64.</strong> Extract the whole folder, then open Taplark.exe. If Windows blocks the app, keep your protections on and wait for a signed version.</p>
+<a class="cta" href="https://github.com/friendlicode/taplark/releases/download/v1.0.0-rc.1/Taplark-Windows-x64.zip" download>Download ZIP · 543 KB <span>↓</span></a>
+<p><a href="https://github.com/friendlicode/taplark/releases/download/v1.0.0-rc.1/SHA256SUMS.txt">SHA-256 checksum</a> · <a href="https://github.com/friendlicode/taplark/releases/tag/v1.0.0-rc.1">Release notes</a></p></div></article>
 <article><h3>macOS</h3><p>macOS 13 or later, Apple Silicon and Intel.</p><p>Mac distribution is pending Developer ID signing and Apple notarization. There’s no public Mac download yet.</p></article></div>
 <p class="fine">Check the <a href="https://github.com/friendlicode/taplark/releases">release page</a> for availability and file checksums. Taplark never asks you to disable security protections.</p></section>
 <section class="wrap block" id="faq"><h2>Common questions</h2>
@@ -45,7 +47,7 @@
 const shot=document.querySelector('#shot')
 for(const button of document.querySelectorAll('[data-shot]'))button.onclick=()=>{
  for(const b of document.querySelectorAll('[data-shot]'))b.setAttribute('aria-pressed',b===button)
- shot.src=button.dataset.shot+'.png';shot.alt='Taplark on Mac — '+button.textContent
+ shot.src=button.dataset.shot+'.png';shot.alt='Taplark — '+button.textContent
 }
 let hits=0
 const count=document.querySelector('#counter span')
