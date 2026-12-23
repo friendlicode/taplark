@@ -2,6 +2,10 @@ name: Verify notarized Mac download
 on:
   workflow_dispatch:
     inputs:
+      current_os_only:
+        description: Check the current Apple Silicon runner only
+        type: boolean
+        default: false
       tag:
         description: Mac release tag
         required: true
@@ -15,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15, macos-15-intel]
+        runner: ${{ fromJSON(inputs.current_os_only && '["macos-26"]' || '["macos-15","macos-15-intel"]') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 5
     permissions:
@@ -49,6 +53,6 @@ jobs:
           pid=$!
           sleep 8
           if ! kill -0 "$pid"; then tail -20 startup.log; exit 1; fi
-          ! grep -q 'Web view did not recover' startup.log
+          if grep -q 'Web view did not recover' startup.log; then exit 1; fi
           kill "$pid"
           echo "PASS $(uname -m) startup with no click permission requested by the test"
