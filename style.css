@@ -4,3 +4,5 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .tabs{flex-wrap:wrap}.tabs button{padding:6px 10px}#shot{aspect-ratio:456/680;object-fit:contain}.two p{margin-bottom:12px}
 @media(max-width:960px){.tabs button{padding:6px 7px;font-size:12px}}@media(max-width:410px){.tabs button{padding:5px;font-size:11px}}
+
+.privacy{overflow-wrap:anywhere}.privacy p+p{margin-top:14px}.privacy h1{font-size:clamp(40px,7vw,68px)}
