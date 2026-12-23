@@ -42,6 +42,17 @@ try {
   $settings=Get-Content "$dir\settings.json" -Raw | ConvertFrom-Json
   if($settings.config.interval -ne 1000) { throw 'Unexpected defaults' }
   Start-Sleep -Seconds 2
+  $process.Refresh()
+  $element=[Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
+  $rect=$element.Current.BoundingRectangle
+  if ($rect.Width -gt 300 -and $rect.Width -le 900 -and $rect.Height -gt 400 -and $rect.Height -le 1440) {
+    $img=New-Object Drawing.Bitmap([int]$rect.Width,[int]$rect.Height)
+    $g=[Drawing.Graphics]::FromImage($img)
+    $g.CopyFromScreen([Drawing.Point]::new($rect.X,$rect.Y),[Drawing.Point]::Empty,$img.Size)
+    $img.Save("$pwd/Taplark-Windows.png",[Drawing.Imaging.ImageFormat]::Png)
+    $g.Dispose()
+    $img.Dispose()
+  }
   Invoke-Button '*three*'
   Wait-For {$process.Refresh();$process.MainWindowTitle -like '*Practice*'} 'Practice'
   Wait-For {$process.Refresh();$process.MainWindowTitle -eq 'Taplark'} 'Three actions complete'
@@ -76,15 +87,18 @@ $button.add_Click({$script:hits++})
 $form.Controls.Add($button)
 $process=Start-Process $exe -PassThru
 try {
-  Start-Sleep -Seconds 6
-  Invoke-Button 'Start*'
+  Start-Sleep -Seconds 8
   $form.Show()
+  $form.Activate()
+  [Windows.Forms.Application]::DoEvents()
+  [Windows.Forms.Cursor]::Position=$button.PointToScreen([Drawing.Point]::new(80,80))
+  Invoke-Button 'Start*'
   $form.Activate()
   [Windows.Forms.Application]::DoEvents()
   [Windows.Forms.Cursor]::Position=$button.PointToScreen([Drawing.Point]::new(80,80))
   $until=[DateTime]::Now.AddSeconds(6)
   while([DateTime]::Now -lt $until){[Windows.Forms.Application]::DoEvents();Start-Sleep -Milliseconds 15}
-  if($script:hits -ne 3){throw "Expected exactly 3 button clicks. Got $script:hits"}
+  if($script:hits -ne 3){Invoke-Button "Read result";throw "Expected exactly 3 button clicks. Got $script:hits"}
   Write-Host 'PASS three real Windows button clicks and bounded stop'
   Invoke-Button 'Back to setup'
   Invoke-Button 'Start*'

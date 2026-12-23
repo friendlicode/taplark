@@ -33,3 +33,10 @@ jobs:
       - name: Run Windows desktop tests
         shell: powershell
         run: ./checks/verify.ps1
+      - name: Save app screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows-UI
+          path: Taplark-Windows.png
+          retention-days: 1
