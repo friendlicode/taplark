@@ -1,6 +1,8 @@
-# Taplark
+# AFK Clicker
 
-A free desktop auto clicker and Keep Awake timer. No account, ads or subscription.
+*Keep clicking. Go AFK.*
+
+A free desktop auto clicker and Keep Awake timer. No account, ads or subscription. The current previews still use the original Taplark name.
 
 [Download for Mac](https://github.com/friendlicode/taplark/releases/download/v1.0.0-mac-rc.1/Taplark-macOS-notarized.zip) · [Mac checksum and release notes](https://github.com/friendlicode/taplark/releases/tag/v1.0.0-mac-rc.1) · [Windows x64 preview](https://friendlicode.github.io/taplark/#downloads)
 

@@ -12,3 +12,11 @@
 #availability a:not(.cta){font-size:15px;font-weight:550;text-underline-offset:4px}
 #downloads{scroll-margin-top:16px}
 @media(max-width:440px){#availability{align-items:flex-start;flex-direction:column}}
+
+.brand{white-space:nowrap}
+.copy h1{font-size:clamp(42px,6.18vw,78px);line-height:1.06;letter-spacing:-.055em}
+.copy h1 em{display:block}
+.copy small{display:block;line-height:1.55}
+.preview-note{max-width:670px;margin:-10px 0 24px}
+@media(max-width:710px){.copy h1{font-size:clamp(38px,12.5vw,74px)}.copy .eyebrow{font-size:clamp(10px,2.95vw,13px)}.brand+a{font-size:14px}}
+@media(max-width:375px){.brand{font-size:19px;gap:6px}.brand img{width:29px;height:29px}.brand+a{font-size:13px}}
