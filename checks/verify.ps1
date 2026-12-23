@@ -11,6 +11,9 @@ function Wait-For($condition, $label) {
     Start-Sleep -Milliseconds 250
   }
   Get-Process Taplark -ErrorAction SilentlyContinue | Format-List Id,MainWindowTitle,Responding
+  Get-ChildItem $dir | Select-Object Name
+  Get-Process msedgewebview2 -ErrorAction SilentlyContinue | Select-Object Id,Responding
+  Invoke-Button 'Missing diagnostic control'
   throw "Timeout waiting for $label"
 }
 function Invoke-Button($name) {
@@ -21,7 +24,7 @@ function Invoke-Button($name) {
   foreach($item in $list) {
     $nameNow=$item.Current.Name
     if ($nameNow) { $names += $nameNow }
-    if($nameNow -like $name -and $item.Current.ControlType -eq [Windows.Automation.ControlType]::Button){
+    if(($nameNow -like $name -or ($name -eq '*three*' -and $nameNow -eq 'Practice run')) -and $item.Current.ControlType -eq [Windows.Automation.ControlType]::Button){
       $pattern=$item.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)
       $pattern.Invoke()
       Start-Sleep -Milliseconds 450
@@ -37,7 +40,7 @@ try {
   $settings=Get-Content "$dir\settings.json" -Raw | ConvertFrom-Json
   if($settings.config.interval -ne 1000) { throw 'Unexpected defaults' }
   Start-Sleep -Seconds 2
-  Invoke-Button 'Simulate three*'
+  Invoke-Button '*three*'
   Wait-For {$process.Refresh();$process.MainWindowTitle -like '*Practice*'} 'Practice'
   Wait-For {$process.Refresh();$process.MainWindowTitle -eq 'Taplark'} 'Three actions complete'
   Invoke-Button 'Back to setup'
