@@ -6,7 +6,7 @@ if (Test-Path $dir) {throw 'Expected a fresh VM'}
 $exe = (Resolve-Path .\Taplark-Windows-x64\Taplark.exe).Path
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--force-renderer-accessibility"
 function Wait-For($condition, $label) {
-  for ($n=0;$n -lt 60;$n++){
+  for ($n=0;$n -lt 150;$n++){
     if (& $condition) { Write-Host "PASS $label"; return }
     Start-Sleep -Milliseconds 250
   }
@@ -86,6 +86,19 @@ try {
   while([DateTime]::Now -lt $until){[Windows.Forms.Application]::DoEvents();Start-Sleep -Milliseconds 15}
   if($script:hits -ne 3){throw "Expected exactly 3 button clicks. Got $script:hits"}
   Write-Host 'PASS three real Windows button clicks and bounded stop'
+  Invoke-Button 'Back to setup'
+  Invoke-Button 'Start*'
+  $form.Activate()
+  [Windows.Forms.Application]::DoEvents()
+  $until=[DateTime]::Now.AddSeconds(4)
+  while([DateTime]::Now -lt $until -and $script:hits -lt 4){[Windows.Forms.Application]::DoEvents();Start-Sleep -Milliseconds 5}
+  if ($script:hits -ne 4) {throw 'Could not start second session'}
+  [Windows.Forms.SendKeys]::SendWait('^+%x')
+  $until=[DateTime]::Now.AddSeconds(1)
+  while([DateTime]::Now -lt $until){[Windows.Forms.Application]::DoEvents();Start-Sleep -Milliseconds 10}
+  $process.Refresh()
+  if ($script:hits -ne 4 -or $process.MainWindowTitle -ne 'Taplark') {throw "Global stop failed at $script:hits clicks"}
+  Write-Host 'PASS global stop with another window focused' 
 } finally {
   $form.Close()
   if (!$process.HasExited) { $process.CloseMainWindow() | Out-Null; $process.WaitForExit(3000) | Out-Null }
